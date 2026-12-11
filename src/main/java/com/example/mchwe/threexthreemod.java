@@ -1,6 +1,7 @@
 package com.example.mchwe;
 
 import com.example.mchwe.item.PlaceRangeXRange;
+
 import com.example.mchwe.item.items;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -12,21 +13,27 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -42,12 +49,18 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(threexthreemod.MODID)
 public class threexthreemod {
-    private boolean isPlacing3x3 = false;
-    public boolean mining = true;
+    private final Set<UUID> isPlacing3x3 = new HashSet<>();
+    private final Set<UUID> mining = new HashSet<>();
     public BlockPos getPlaceBlockPos(BlockEvent.EntityPlaceEvent event){
         return event.getPos();
     }
@@ -56,33 +69,31 @@ public class threexthreemod {
         return event.getPlacedBlock();
     }
     public Direction getDir(BlockEvent.EntityPlaceEvent event){
-        return getTargetedFace();
-    }
-    public static Direction getTargetedFace() {
-        Minecraft mc = Minecraft.getInstance();
-
-
-        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockHitResult blockHit = (BlockHitResult) mc.hitResult;
-            return blockHit.getDirection();
+        if (event.getEntity() instanceof Player player) {
+            return getTargetedFace(player, event.getPos());
         }
-
         return null;
     }
-    public Player getPlayer(BlockEvent.EntityPlaceEvent event){
-        if (event.getEntity() instanceof Player) {
-            return (Player) event.getEntity();
-        } else {
-            return null;
+    public static Direction getTargetedFace(Player player, BlockPos pos) {
+        HitResult hit = player.pick(5.0, 0.0f, false);
+        Direction face = null;
+        if (hit instanceof BlockHitResult blockHit) {
+            face = blockHit.getDirection();
         }
+        return face;
     }
+
+
     public Player getBreakPlayer(BlockEvent.BreakEvent event){
 
             return (Player) event.getPlayer();
 
     }
-    @SubscribeEvent
-    public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+    public Player getPlayer(BlockEvent.EntityPlaceEvent event){
+        return (Player) event.getEntity();
+    }
+
+    public void BreakSpeed(PlayerEvent.BreakSpeed event) {
         var player = event.getEntity();
         if (player == null) return;
 
@@ -98,12 +109,13 @@ public class threexthreemod {
             }
         }
     }
-    @SubscribeEvent
+
     public void blockPlacing3x3(BlockEvent.EntityPlaceEvent event) {
+        UUID uuid = getPlayer(event).getUUID();
         int r = 1;
         Player player = getPlayer(event);
         ServerPlayer splayer = (ServerPlayer) getPlayer(event);
-        if (this.isPlacing3x3) {
+        if (isPlacing3x3.contains(uuid)) {
             return;
         }
         BlockPos pos = getPlaceBlockPos(event);
@@ -124,7 +136,7 @@ public class threexthreemod {
                         if (!player.isCrouching()) {
                             if (getDir(event) == Direction.UP || getDir(event) == Direction.DOWN) {
                                 try {
-                                    this.isPlacing3x3 = true;
+                                    isPlacing3x3.add(uuid);
                                     for (int i = -r; i <= r; i++) {
                                         for (int j = -r; j <= r; j++) {
                                             //are calculated positions
@@ -139,11 +151,11 @@ public class threexthreemod {
                                     }
                                     player.getMainHandItem().hurtAndBreak(1, splayer, EquipmentSlot.MAINHAND);
                                 } finally {
-                                    this.isPlacing3x3 = false;
+                                    isPlacing3x3.remove(uuid);
                                 }
                             } else if (getDir(event) == Direction.NORTH || getDir(event) == Direction.SOUTH) {
                                 try {
-                                    this.isPlacing3x3 = true;
+                                    isPlacing3x3.add(uuid);
                                     for (int i = -r; i <= r; i++) {
                                         for (int j = -r; j <= r; j++) {
                                             //are calculated positions
@@ -158,11 +170,11 @@ public class threexthreemod {
                                     }
                                     player.getMainHandItem().hurtAndBreak(1, splayer, EquipmentSlot.MAINHAND);
                                 } finally {
-                                    this.isPlacing3x3 = false;
+                                    isPlacing3x3.remove(uuid);
                                 }
                             } else if (getDir(event) == Direction.EAST || getDir(event) == Direction.WEST) {
                                 try {
-                                    this.isPlacing3x3 = true;
+                                    isPlacing3x3.add(uuid);
                                     for (int i = -r; i <= r; i++) {
                                         for (int j = -r; j <= r; j++) {
                                             //are calculated positions
@@ -177,7 +189,7 @@ public class threexthreemod {
                                     }
                                     player.getMainHandItem().hurtAndBreak(1, splayer, EquipmentSlot.MAINHAND);
                                 } finally {
-                                    this.isPlacing3x3 = false;
+                                    isPlacing3x3.remove(uuid);
                                 }
                             }
                         }
@@ -185,7 +197,7 @@ public class threexthreemod {
                 }
             }
         } else if (getPlayer(event).getOffhandItem().getItem() instanceof DiggerItem){
-            if (getTargetedFace() == Direction.UP || getTargetedFace() == Direction.DOWN){
+            if (getTargetedFace(player, pos) == Direction.UP || getTargetedFace(player, pos) == Direction.DOWN){
                 for (int j = -r; j<r; j++) {
                     for (int i = -r; i < r; i++) {
                         BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY(), pos.getZ() + j);
@@ -195,9 +207,10 @@ public class threexthreemod {
                             splayer.gameMode.useItemOn(splayer, splayer.level(), splayer.getOffhandItem(), InteractionHand.OFF_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos1), net.minecraft.core.Direction.UP, pos1, false));
                             player.getOffhandItem().hurtAndBreak(1, splayer, EquipmentSlot.OFFHAND);
                         }
+
                     }
                 }
-            } else if (getTargetedFace() == Direction.WEST || getTargetedFace() == Direction.EAST){
+            } else if (getTargetedFace(player, pos) == Direction.WEST || getTargetedFace(player, pos) == Direction.EAST){
                 for (int j = -r; j<r; j++) {
                     for (int i = -r; i < r; i++) {
                         BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY()+j, pos.getZ());
@@ -207,9 +220,10 @@ public class threexthreemod {
                             splayer.gameMode.useItemOn(splayer, splayer.level(), splayer.getOffhandItem(), InteractionHand.OFF_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos1), Direction.WEST, pos1, false));
                             player.getOffhandItem().hurtAndBreak(1, splayer, EquipmentSlot.OFFHAND);
                         }
+
                     }
                 }
-            } else if (getTargetedFace() == Direction.SOUTH || getTargetedFace() == Direction.NORTH) {
+            } else if (getTargetedFace(player, pos) == Direction.SOUTH || getTargetedFace(player, pos) == Direction.NORTH) {
                 for (int j = -r; j<r; j++) {
                     for (int i = -r; i < r; i++) {
                         BlockPos pos1 = new BlockPos(pos.getX(), pos.getY() + j, pos.getZ() + i);
@@ -225,10 +239,11 @@ public class threexthreemod {
 
         }
     }
-    @SubscribeEvent
+
     public void onHarvest(PlayerEvent.HarvestCheck event){
         var player = event.getEntity();
         if (player == null) return;
+
 
         ItemStack mainHand = player.getMainHandItem();
         if (mainHand.is(items.PLACER3X3.get()) || mainHand.is(items.PLACER5X5.get())) {
@@ -244,7 +259,7 @@ public class threexthreemod {
             }
         }
     }
-@SubscribeEvent
+
 public void blockBreaking(BlockEvent.BreakEvent event){
 
         int range=1;
@@ -255,68 +270,78 @@ public void blockBreaking(BlockEvent.BreakEvent event){
         BlockPos pos = event.getPos();
         ItemStack stack = event.getPlayer().getMainHandItem() ;
         ServerPlayer player = (ServerPlayer) getBreakPlayer(event);
-        Direction Face = getTargetedFace();
+        Direction Face = getTargetedFace(player, pos);
         if (player.getOffhandItem().getItem() instanceof DiggerItem){
           stack = player.getOffhandItem();
         }
+        UUID uuid = player.getUUID();
     if (player.getMainHandItem().is(items.PLACER3X3)||player.getMainHandItem().is(items.PLACER5X5)) {
-        if (!player.isCrouching() && this.mining) {
+        if (!player.isCrouching() && !mining.contains(uuid)) {
             if (Face == Direction.UP || Face == Direction.DOWN) {
-                this.mining = false;
-                for (int i = -range; i <= range; i++) {
-                    for (int j = -range; j <= range; j++) {
-                        //are calculated positions
-                        BlockPos pos1 = new BlockPos(pos.getX() + j, pos.getY(), pos.getZ() + i);
-                        BlockState state1 = level.getBlockState(pos1);
-                        //DESTRUCTING BLOCK AROUND
-                        if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                            player.gameMode.destroyBlock(pos1);
-                            stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                try {
+                    mining.add(uuid);
+                    for (int i = -range; i <= range; i++) {
+                        for (int j = -range; j <= range; j++) {
+                            //are calculated positions
+                            BlockPos pos1 = new BlockPos(pos.getX() + j, pos.getY(), pos.getZ() + i);
+                            BlockState state1 = level.getBlockState(pos1);
+                            //DESTRUCTING BLOCK AROUND
+                            if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                player.gameMode.destroyBlock(pos1);
+                                stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                            }
+
+
                         }
-
-
                     }
+                } finally {
+                    mining.remove(uuid);
                 }
-                this.mining = true;
             } else if (Face == Direction.NORTH || Face == Direction.SOUTH) {
-                this.mining = false;
-                for (int i = -range; i <= range; i++) {
-                    for (int j = -range; j <= range; j++) {
-                        //are calculated positions
-                        BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY() + j, pos.getZ());
-                        BlockState state1 = level.getBlockState(pos1);
-                        //DESTRUCTING BLOCK AROUND
-                        if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                            player.gameMode.destroyBlock(pos1);
-                            stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                try {
+                    mining.add(uuid);
+                    for (int i = -range; i <= range; i++) {
+                        for (int j = -range; j <= range; j++) {
+                            //are calculated positions
+                            BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY() + j, pos.getZ());
+                            BlockState state1 = level.getBlockState(pos1);
+                            //DESTRUCTING BLOCK AROUND
+                            if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                player.gameMode.destroyBlock(pos1);
+                                stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                            }
+
+
                         }
-
-
                     }
                 }
-                this.mining = true;
+                finally {
+                    mining.remove(uuid);
+                }
             } else if (Face == Direction.EAST || Face == Direction.WEST) {
-                this.mining = false;
-                for (int i = -range; i <= range; i++) {
-                    for (int j = -range; j <= range; j++) {
-                        //are calculated positions
-                        BlockPos pos1 = new BlockPos(pos.getX(), pos.getY() + j, pos.getZ() + i);
-                        BlockState state1 = level.getBlockState(pos1);
-                        //DESTRUCTING BLOCK AROUND
-                        if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                            player.gameMode.destroyBlock(pos1);
-                            stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                try {
+                    mining.add(uuid);
+                    for (int i = -range; i <= range; i++) {
+                        for (int j = -range; j <= range; j++) {
+                            //are calculated positions
+                            BlockPos pos1 = new BlockPos(pos.getX(), pos.getY() + j, pos.getZ() + i);
+                            BlockState state1 = level.getBlockState(pos1);
+                            //DESTRUCTING BLOCK AROUND
+                            if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                player.gameMode.destroyBlock(pos1);
+                                stack.hurtAndBreak(1, (LivingEntity) player, EquipmentSlot.MAINHAND);
+                            }
+
+
                         }
-
-
                     }
+                } finally {
+                    mining.remove(uuid);
                 }
-                this.mining = true;
             }
         }
     }
 }
-
 
 
 
@@ -378,8 +403,6 @@ public void blockBreaking(BlockEvent.BreakEvent event){
             event.accept(items.BIG_DIAMOND_SHOVEL.get());
             event.accept(items.BIG_NETHERITE_SHOVEL.get());
             event.accept(items.LARGE_NETHERITE_SHOVEL.get());
-            event.accept(items.PLACER3X3.get());
-            event.accept(items.PLACER5X5.get());
 
         }
     }
@@ -390,4 +413,3 @@ public void blockBreaking(BlockEvent.BreakEvent event){
 
     }
 }
-

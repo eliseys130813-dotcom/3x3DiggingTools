@@ -8,5 +8,11 @@
   "item.threexthreemod.big_netherite_shovel": "большая незеритовая лопата",
   "item.threexthreemod.large_netherite_shovel": "огромная незеритовая лопата",
   "item.threexthreemod.3x3placer": "алмазная перчатка",
-  "item.threexthreemod.5x5placer": "незеритовая перчатка"
+  "item.threexthreemod.5x5placer": "незеритовая перчатка",
+  "item.threexthreemod.big_axe":"Большой топор",
+  "item.threexthreemod.big_diamond_axe":"Большой алмазный топор",
+  "item.threexthreemod.big_netherite_axe":"Большой незеритовый топор",
+  "item.threexthreemod.big_hoe": "Большая мотыга",
+  "item.threexthreemod.big_netherite_hoe": "Большая незеритовая мотыга",
+  "item.threexthreemod.big_diamond_hoe": "Большая незеритовая мотыга"
 }

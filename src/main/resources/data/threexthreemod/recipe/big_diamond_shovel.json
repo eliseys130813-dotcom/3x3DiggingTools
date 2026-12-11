@@ -8,13 +8,13 @@
   ],
   "key": {
     "a": {
-      "item": "minecraft:diamond_ingot"
+      "item": "minecraft:diamond"
     },
     "b": {
       "item": "minecraft:oak_planks"
     }
   },
   "result": {
-    "id": "threexthreemod:big_shovel"
+    "id": "threexthreemod:big_diamond_shovel"
   }
 }

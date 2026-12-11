@@ -3,10 +3,16 @@
   "item.threexthreemod.big_shovel": "shovel",
   "item.threexthreemod.netherite_hammer": "netherite hammer",
   "item.threexthreemod.diamond_hammer": "diamond hammer",
-  "item.threexthreemod.netherite_sledgehammmer": "netherite sledgehammer",
+  "item.threexthreemod.netherite_sledgehammer": "netherite sledgehammer",
   "item.threexthreemod.big_diamond_shovel": "big diamond shovel",
   "item.threexthreemod.big_netherite_shovel": "big netherite shovel",
   "item.threexthreemod.large_netherite_shovel": "large netherite shovel",
   "item.threexthreemod.3x3placer": "diamond glove",
-  "item.threexthreemod.5x5placer": "netherite glove"
+  "item.threexthreemod.5x5placer": "netherite glove",
+  "item.threexthreemod.big_axe":"Big axe",
+  "item.threexthreemod.big_diamond_axe":"Big diamond axe",
+  "item.threexthreemod.big_netherite_axe":"Big netherite axe",
+  "item.threexthreemod.big_hoe": "Big hoe",
+  "item.threexthreemod.big_netherite_hoe": "Big netherite hoe",
+  "item.threexthreemod.big_diamond_hoe": "Big diamond hoe"
 }

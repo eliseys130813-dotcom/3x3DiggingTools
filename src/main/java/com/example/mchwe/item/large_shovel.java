@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
@@ -24,28 +25,30 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 
 public class large_shovel extends DiggerItem {
     public large_shovel(Tier tier, Properties p_42964_) {
         super(tier, BlockTags.MINEABLE_WITH_SHOVEL, p_42964_);
     }
 
-    boolean mining = true;
+    private static final Set<UUID> mining = new HashSet<>();
 
     public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
         return ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(itemAbility);
     }
 
-    public static Direction getTargetedFace() {
-        Minecraft mc = Minecraft.getInstance();
-
-
-        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockHitResult blockHit = (BlockHitResult) mc.hitResult;
-            return blockHit.getDirection();
+    public static Direction getTargetedFace(Player player, BlockPos pos) {
+        HitResult hit = player.pick(5.0, 0.0f, false);
+        Direction face = null;
+        if (hit instanceof BlockHitResult blockHit) {
+            face = blockHit.getDirection();
         }
-
-        return null;
+        return face;
     }
 
 
@@ -60,59 +63,69 @@ public class large_shovel extends DiggerItem {
             }
             int range = 5;
             range=(range-1)/2;
-            Direction direction = getTargetedFace();
+
             if (!miningEntity.isCrouching()) {
-                if (miningEntity instanceof ServerPlayer && mining) {
-                    ServerPlayer player = (ServerPlayer) miningEntity;
+                if (miningEntity instanceof ServerPlayer player && !mining.contains(player.getUUID())) {
+                    Direction direction = getTargetedFace(player, pos);
+                    UUID uuid = player.getUUID();
                     if (direction == Direction.DOWN || direction == Direction.UP) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX()+i, pos.getY(), pos.getZ()+j);
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                                    player.gameMode.destroyBlock(pos1);
-                                }
-                                stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY(), pos.getZ() + j);
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                        player.gameMode.destroyBlock(pos1);
+                                    }
+                                    stack.hurtAndBreak(1, ((LivingEntity)player), EquipmentSlot.MAINHAND);
 
+                                }
                             }
+                        } finally {
+                            mining.remove(uuid);
                         }
-                        mining = true;
                     } else if (direction == Direction.NORTH || direction == Direction.SOUTH) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX()+i, pos.getY()+j, pos.getZ());
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                                    player.gameMode.destroyBlock(pos1);
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY() + j, pos.getZ());
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                        player.gameMode.destroyBlock(pos1);
+                                    }
+                                    stack.hurtAndBreak(1, ((LivingEntity)player), EquipmentSlot.MAINHAND);
+
+
                                 }
-                                stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
-
-
                             }
+                        } finally {
+                            mining.remove(uuid);
                         }
-                        mining = true;
                     } else if (direction == Direction.EAST || direction == Direction.WEST) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX(), pos.getY()+j, pos.getZ()+i);
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
-                                    player.gameMode.destroyBlock(pos1);
-                                }
-                                stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX(), pos.getY() + j, pos.getZ() + i);
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (!state1.is(Blocks.BEDROCK) && pos1 != pos || state1.is(Blocks.AIR) && pos1 != pos) {
+                                        player.gameMode.destroyBlock(pos1);
+                                    }
+                                    stack.hurtAndBreak(1, ((LivingEntity)player), EquipmentSlot.MAINHAND);
 
+                                }
                             }
+                        } finally {
+                            mining.remove(uuid);
                         }
-                        mining = true;
                     }
                 }
             }
@@ -140,72 +153,72 @@ public class large_shovel extends DiggerItem {
             if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F && tool.damagePerBlock() > 0) {
                 stack.hurtAndBreak(tool.damagePerBlock(), miningEntity, EquipmentSlot.MAINHAND);
             }
-            int range = 5   ;
+            int range = 3;
             range=(range-1)/2;
             if (!miningEntity.isCrouching()) {
-                if (miningEntity instanceof ServerPlayer && mining) {
-                    ServerPlayer player = (ServerPlayer) miningEntity;
+                if (miningEntity instanceof ServerPlayer player && mining.contains(player.getUUID())) {
+                    UUID uuid = player.getUUID();
                     if (direction == Direction.DOWN || direction == Direction.UP) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX()+i, pos.getY(), pos.getZ()+j);
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
-                                    player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
-                                    stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY(), pos.getZ() + j);
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
+                                        player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
+                                        stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                                    }
+
+
                                 }
-
-
                             }
+                        } finally {
+                            mining.remove(uuid);
                         }
-
-                        mining = true;
                     } else if (direction == Direction.NORTH || direction == Direction.SOUTH) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX()+i, pos.getY()+j, pos.getZ());
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
-                                    player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
-                                    stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX() + i, pos.getY() + j, pos.getZ());
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
+                                        player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
+                                        stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                                    }
+
+
                                 }
-
-
-
                             }
+                        } finally {
+                            mining.remove(uuid);
                         }
-
-                        mining = true;
                     } else if (direction == Direction.EAST || direction == Direction.WEST) {
-                        mining = false;
-                        for (int i = -range; i <= range; i++){
-                            for (int j = -range; j <= range; j++) {
-                                //are calculated positions
-                                BlockPos pos1 = new BlockPos(pos.getX(), pos.getY()+j, pos.getZ()+i);
-                                BlockState state1 = level.getBlockState(pos1);
-                                //DESTRUCTING BLOCK AROUND
-                                if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
-                                    player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
-                                    stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                        try {
+                            mining.add(uuid);
+                            for (int i = -range; i <= range; i++) {
+                                for (int j = -range; j <= range; j++) {
+                                    //are calculated positions
+                                    BlockPos pos1 = new BlockPos(pos.getX(), pos.getY() + j, pos.getZ() + i);
+                                    BlockState state1 = level.getBlockState(pos1);
+                                    //DESTRUCTING BLOCK AROUND
+                                    if (state1.is(Blocks.GRASS_BLOCK) && !state1.is(Blocks.AIR) || state1.is(Blocks.DIRT) && !state1.is(Blocks.AIR)) {
+                                        player.level().setBlock(pos1, Blocks.DIRT_PATH.defaultBlockState(), 3);
+                                        stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                                    }
+
+
                                 }
-
-
                             }
+                        }finally {
+                            mining.remove(uuid);
                         }
-
-                        mining = true;
                     }
-                }
-            } else if (miningEntity.isCrouching()) {
-                if (miningEntity instanceof ServerPlayer){
-                    ServerPlayer player = (ServerPlayer) miningEntity;
-                    player.level().setBlock(pos, Blocks.DIRT_PATH.defaultBlockState(), 3);
                 }
             }
             return InteractionResult.SUCCESS;

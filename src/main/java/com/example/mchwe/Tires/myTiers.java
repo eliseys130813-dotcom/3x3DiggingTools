@@ -70,4 +70,52 @@ public class myTiers {
             14,
             Tiers.NETHERITE::getRepairIngredient
     );
+    public static final Tier AXE = new SimpleTier(
+            Tiers.IRON.getIncorrectBlocksForDrops(),
+            Tiers.IRON.getUses()*9,
+            Tiers.IRON.getSpeed(),
+            10F,
+            14,
+            Tiers.IRON::getRepairIngredient
+    );
+    public static final Tier DIAMOND_AXE = new SimpleTier(
+            Tiers.IRON.getIncorrectBlocksForDrops(),
+            Tiers.DIAMOND.getUses()*50,
+            Tiers.DIAMOND.getSpeed(),
+            21F,
+            14,
+            Tiers.DIAMOND::getRepairIngredient
+    );
+    public static final Tier NETHERITE_AXE = new SimpleTier(
+            Tiers.NETHERITE.getIncorrectBlocksForDrops(),
+            Tiers.NETHERITE.getUses()*100,
+            Tiers.NETHERITE.getSpeed(),
+            10F,
+            14,
+            Tiers.NETHERITE::getRepairIngredient
+    );
+    public static final Tier HOE = new SimpleTier(
+            Tiers.IRON.getIncorrectBlocksForDrops(),
+            Tiers.IRON.getUses()*9,
+            Tiers.IRON.getSpeed(),
+            10F,
+            14,
+            Tiers.IRON::getRepairIngredient
+    );
+    public static final Tier HOE_DIAMOND = new SimpleTier(
+            Tiers.DIAMOND.getIncorrectBlocksForDrops(),
+            Tiers.DIAMOND.getUses()*9,
+            Tiers.DIAMOND.getSpeed(),
+            10F,
+            14,
+            Tiers.DIAMOND::getRepairIngredient
+    );
+    public static final Tier HOE_NETHERITE = new SimpleTier(
+            Tiers.NETHERITE.getIncorrectBlocksForDrops(),
+            Tiers.NETHERITE.getUses()*9,
+            Tiers.NETHERITE.getSpeed(),
+            10F,
+            14,
+            Tiers.NETHERITE::getRepairIngredient
+    );
 }

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "base": {
-    "item": "macecanhitwithelytra:big_diamond_shovel"
+    "item": "threexthreemod:big_diamond_shovel"
   },
   "addition": {
     "item": "minecraft:netherite_ingot"
@@ -10,6 +10,6 @@
     "item": "minecraft:netherite_upgrade_smithing_template"
   },
   "result": {
-    "id": "threexthreemod:netherite_hammer"
+    "id": "threexthreemod:big_netherite_shovel"
   }
 }

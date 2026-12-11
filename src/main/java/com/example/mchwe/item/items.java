@@ -2,8 +2,10 @@ package com.example.mchwe.item;
 
 import com.example.mchwe.Tires.myTiers;
 import com.example.mchwe.threexthreemod;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -37,10 +39,22 @@ public class items {
             () -> new big_shovel(myTiers.SHOVEL_NETHERITE, new Item.Properties()));
     public static final DeferredItem<Item> LARGE_NETHERITE_SHOVEL = ITEMS.register("large_netherite_shovel",
             () -> new large_shovel(myTiers.LARGE_SHOVEL_NETHERITE, new Item.Properties()));
-    public static final DeferredItem<Item> PLACER3X3 = ITEMS.register("3x3placer",
-            () -> new PlaceRangeXRange(new Item.Properties().durability(3000)));
-    public static final DeferredItem<Item> PLACER5X5 = ITEMS.register("5x5placer",
-            () -> new PlaceRangeXRange(new Item.Properties().durability(25000)));
+    public static final DeferredItem<Item> PLACER3X3 = null;//ITEMS.register("3x3placer",
+            //() -> new PlaceRangeXRange(new Item.Properties().durability(3000)));
+    public static final DeferredItem<Item> PLACER5X5 = null;//ITEMS.register("5x5placer",
+            //() -> new PlaceRangeXRange(new Item.Properties().durability(25000)));
+    public static final  DeferredItem<Item> AXE = ITEMS.register("big_axe",
+                    () -> new big_Axe(myTiers.AXE, BlockTags.MINEABLE_WITH_AXE, new Item.Properties()));
+    public static final  DeferredItem<Item> DIAMOND_AXE = ITEMS.register("big_diamond_axe",
+            () -> new big_Axe(myTiers.DIAMOND_AXE, BlockTags.MINEABLE_WITH_AXE, new Item.Properties()));
+    public static final  DeferredItem<Item> NETHERITE_AXE = ITEMS.register("big_netherite_axe",
+            () -> new big_Axe(myTiers.NETHERITE_AXE, BlockTags.MINEABLE_WITH_AXE, new Item.Properties()));
+    public static final DeferredItem<Item> HOE = ITEMS.register("big_hoe",
+            () -> new big_hoe(myTiers.HOE, new Item.Properties()));
+    public static final DeferredItem<Item> DIAMOND_HOE = ITEMS.register("big_diamond_hoe",
+            () -> new big_hoe(myTiers.HOE_DIAMOND, new Item.Properties()));
+    public static final DeferredItem<Item> NETHERITE_HOE = ITEMS.register("big_netherite_hoe",
+            () -> new big_hoe(myTiers.HOE_NETHERITE, new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

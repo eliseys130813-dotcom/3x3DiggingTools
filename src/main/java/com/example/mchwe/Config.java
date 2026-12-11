@@ -20,8 +20,8 @@ public class Config {
 
 
     public static final ModConfigSpec.IntValue RANGE = BUILDER
-            .comment("this how ?x? will be range of digging")
-            .defineInRange("myNumberSetting", 3, 1, 100000);
+            .comment("this how much blocks blocks Big Axe can break")
+            .defineInRange("myNumberSetting", 3, 1, (int)Math.pow(2D, 64D));
     // Параметры: "имя_в_toml", по_умолчанию, минимум, максимум
 
     static final ModConfigSpec SPEC = BUILDER.build();
